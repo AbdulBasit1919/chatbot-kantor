@@ -34,5 +34,14 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN'),
+        'webhook_secret' => env('WEBHOOK_SECRET'),
+    ],
+
+    'ai' => [
+        'api_key' => env('AI_API_KEY'),
+        'model' => env('AI_MODEL'),
+    ],
 
 ];
