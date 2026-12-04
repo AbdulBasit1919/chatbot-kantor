@@ -9,6 +9,7 @@
     $kartu = [
     ['judul' => 'Informasi Kantor', 'nilai' => $totalInformasi],
     ['judul' => 'Percakapan', 'nilai' => $totalPercakapan],
+    ['judul' => 'Sedang Diambil Alih', 'nilai' => $totalDiambilAlih],
     ['judul' => 'Total Pesan', 'nilai' => $totalPesan],
     ['judul' => 'Pertanyaan Belum Terjawab', 'nilai' => $totalTakTerjawab],
     ];
@@ -16,7 +17,7 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 @foreach ($kartu as $k)
                 <div class="bg-white shadow sm:rounded-lg p-6">
                     <p class="text-sm text-gray-500">{{ $k['judul'] }}</p>

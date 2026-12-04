@@ -18,6 +18,12 @@
                     <x-nav-link :href="route('informasi.index')" :active="request()->routeIs('informasi.*')">
                         {{ __('Informasi Kantor') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('percakapan.index')" :active="request()->routeIs('percakapan.*')">
+                        {{ __('Percakapan') }}
+                    </x-nav-link>
+                    <x-responsive-nav-link :href="route('percakapan.index')" :active="request()->routeIs('percakapan.*')">
+                        {{ __('Percakapan') }}
+                    </x-responsive-nav-link>
                 </div>
             </div>
 

@@ -16,6 +16,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'totalInformasi' => InformasiKantor::count(),
             'totalPercakapan' => Percakapan::count(),
+            'totalDiambilAlih' => Percakapan::where('ai_aktif', false)->count(),
             'totalPesan' => Pesan::count(),
             'totalTakTerjawab' => PertanyaanTakTerjawab::where('sudah_ditangani', false)->count(),
         ]);

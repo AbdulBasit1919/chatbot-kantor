@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Percakapan extends Model
 {
@@ -27,6 +28,11 @@ class Percakapan extends Model
     public function pesan(): HasMany
     {
         return $this->hasMany(Pesan::class, 'percakapan_id');
+    }
+
+    public function pesanTerakhir(): HasOne
+    {
+        return $this->hasOne(Pesan::class, 'percakapan_id')->latestOfMany();
     }
 
     public function pertanyaanTakTerjawab(): HasMany
