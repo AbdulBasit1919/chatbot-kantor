@@ -1,0 +1,266 @@
+{
+  "info": {
+    "name": "Chatbot Kantor - Webhook Fonnte",
+    "description": "Pengujian endpoint webhook Fonnte. Isi variabel secret sebelum dijalankan.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "secret", "value": "ISI_WEBHOOK_SECRET" },
+    { "key": "device", "value": "6285862524284" },
+    { "key": "sender", "value": "6281300000099" }
+  ],
+  "item": [
+    {
+      "name": "1. Cek webhook aktif",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Isi status aktif\", function () { pm.expect(pm.response.json().status).to.eql(\"aktif\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/webhook/fonnte?secret={{secret}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "fonnte"],
+          "query": [{ "key": "secret", "value": "{{secret}}" }]
+        }
+      }
+    },
+    {
+      "name": "2. Secret salah ditolak",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Isi status ditolak\", function () { pm.expect(pm.response.json().status).to.eql(\"ditolak\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/webhook/fonnte?secret=salah",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "fonnte"],
+          "query": [{ "key": "secret", "value": "salah" }]
+        }
+      }
+    },
+    {
+      "name": "3. Tanpa secret ditolak",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/webhook/fonnte",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "fonnte"]
+        }
+      }
+    },
+    {
+      "name": "4. Secret lewat header",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Isi status aktif\", function () { pm.expect(pm.response.json().status).to.eql(\"aktif\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Webhook-Secret", "value": "{{secret}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/webhook/fonnte",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "fonnte"]
+        }
+      }
+    },
+    {
+      "name": "5. Pesan pelanggan valid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Pesan diterima\", function () { pm.expect(pm.response.json().status).to.eql(\"diterima\"); });",
+              "pm.test(\"Ada percakapan_id\", function () { pm.expect(pm.response.json().percakapan_id).to.be.a(\"number\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device\": \"{{device}}\",\n  \"sender\": \"{{sender}}\",\n  \"name\": \"Tes Postman\",\n  \"message\": \"Jam buka kantor kapan?\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/webhook/fonnte?secret={{secret}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "fonnte"],
+          "query": [{ "key": "secret", "value": "{{secret}}" }]
+        }
+      }
+    },
+    {
+      "name": "6. Lampiran tanpa teks",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Lampiran tetap diterima\", function () { pm.expect(pm.response.json().status).to.eql(\"diterima\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device\": \"{{device}}\",\n  \"sender\": \"{{sender}}\",\n  \"name\": \"Tes Postman\",\n  \"message\": \"\",\n  \"url\": \"https://example.com/gambar.jpg\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/webhook/fonnte?secret={{secret}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "fonnte"],
+          "query": [{ "key": "secret", "value": "{{secret}}" }]
+        }
+      }
+    },
+    {
+      "name": "7. Diabaikan: dari perangkat sendiri",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Diabaikan\", function () { pm.expect(pm.response.json().status).to.eql(\"diabaikan\"); });",
+              "pm.test(\"Alasan benar\", function () { pm.expect(pm.response.json().alasan).to.eql(\"pesan dari perangkat sendiri\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device\": \"{{device}}\",\n  \"sender\": \"{{device}}\",\n  \"message\": \"tes\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/webhook/fonnte?secret={{secret}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "fonnte"],
+          "query": [{ "key": "secret", "value": "{{secret}}" }]
+        }
+      }
+    },
+    {
+      "name": "8. Diabaikan: pesan grup",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Diabaikan\", function () { pm.expect(pm.response.json().status).to.eql(\"diabaikan\"); });",
+              "pm.test(\"Alasan benar\", function () { pm.expect(pm.response.json().alasan).to.eql(\"pesan grup\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device\": \"{{device}}\",\n  \"sender\": \"{{sender}}\",\n  \"member\": \"6285999888777\",\n  \"message\": \"tes grup\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/webhook/fonnte?secret={{secret}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "fonnte"],
+          "query": [{ "key": "secret", "value": "{{secret}}" }]
+        }
+      }
+    },
+    {
+      "name": "9. Diabaikan: pesan kosong",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Diabaikan\", function () { pm.expect(pm.response.json().status).to.eql(\"diabaikan\"); });",
+              "pm.test(\"Alasan benar\", function () { pm.expect(pm.response.json().alasan).to.eql(\"pesan kosong\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device\": \"{{device}}\",\n  \"sender\": \"{{sender}}\",\n  \"message\": \"\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/webhook/fonnte?secret={{secret}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "fonnte"],
+          "query": [{ "key": "secret", "value": "{{secret}}" }]
+        }
+      }
+    }
+  ]
+}

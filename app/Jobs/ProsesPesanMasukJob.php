@@ -117,7 +117,13 @@ class ProsesPesanMasukJob implements ShouldQueue
      */
     public function failed(Throwable $e): void
     {
-        Pesan::where('id', $this->pesanId)->update([
+        $pesan = Pesan::with('percakapan')->find($this->pesanId);
+
+        if (! $pesan) {
+            return;
+        }
+
+        $pesan->update([
             'status' => 'gagal',
             'catatan_error' => mb_substr($e->getMessage(), 0, 1000),
         ]);
@@ -126,6 +132,35 @@ class ProsesPesanMasukJob implements ShouldQueue
             'pesan_id' => $this->pesanId,
             'error' => $e->getMessage(),
         ]);
+
+        $percakapan = $pesan->percakapan;
+
+        // Tidak perlu meminta maaf bila:
+        // - admin sudah mengambil alih percakapan, atau
+        // - kegagalan berasal dari Fonnte (pengiriman permintaan maaf pasti gagal juga)
+        if (
+            ! $percakapan
+            || ! $percakapan->ai_aktif
+            || str_starts_with($e->getMessage(), 'Gagal mengirim lewat Fonnte')
+        ) {
+            return;
+        }
+
+        try {
+            $teks = (string) config('chatbot.pesan_gangguan');
+            $hasil = app(FonnteService::class)->kirimPesan($percakapan->nomor_pelanggan, $teks);
+
+            if ($hasil['berhasil']) {
+                Pesan::create([
+                    'percakapan_id' => $percakapan->id,
+                    'peran' => 'ai',
+                    'isi' => $teks,
+                    'status' => 'terkirim',
+                ]);
+            }
+        } catch (Throwable $ex) {
+            Log::error('Gagal mengirim pesan permintaan maaf.', ['error' => $ex->getMessage()]);
+        }
     }
 
     /**

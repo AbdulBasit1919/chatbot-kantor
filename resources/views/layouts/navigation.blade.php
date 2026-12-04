@@ -24,6 +24,12 @@
                     <x-responsive-nav-link :href="route('percakapan.index')" :active="request()->routeIs('percakapan.*')">
                         {{ __('Percakapan') }}
                     </x-responsive-nav-link>
+                    <x-nav-link :href="route('tak-terjawab.index')" :active="request()->routeIs('tak-terjawab.*')">
+                        {{ __('Tak Terjawab') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('pantauan.index')" :active="request()->routeIs('pantauan.*')">
+                        {{ __('Pantauan') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -81,6 +87,12 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('informasi.index')" :active="request()->routeIs('informasi.*')">
                 {{ __('Informasi Kantor') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('tak-terjawab.index')" :active="request()->routeIs('tak-terjawab.*')">
+                {{ __('Tak Terjawab') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('pantauan.index')" :active="request()->routeIs('pantauan.*')">
+                {{ __('Pantauan') }}
             </x-responsive-nav-link>
         </div>
 

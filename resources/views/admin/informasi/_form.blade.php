@@ -1,5 +1,8 @@
 @php
-$nilai = fn (string $kolom, $bawaan = '') => old($kolom, isset($informasi) ? $informasi->{$kolom} : $bawaan);
+$nilai = fn (string $kolom, $bawaan = '') => old(
+$kolom,
+isset($informasi) ? $informasi->{$kolom} : request()->query($kolom, $bawaan)
+);
 $aktifSekarang = old('aktif', isset($informasi) ? $informasi->aktif : true);
 @endphp
 

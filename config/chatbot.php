@@ -11,6 +11,12 @@ return [
         'Mohon maaf, informasi ini belum tersedia. Silakan hubungi admin kantor untuk informasi lebih lanjut.'
     ),
 
+    // Balasan bila sistem gagal memproses pesan setelah beberapa kali percobaan
+    'pesan_gangguan' => env(
+        'PESAN_GANGGUAN',
+        'Mohon maaf, saat ini sistem kami sedang mengalami gangguan. Silakan coba lagi beberapa saat lagi atau hubungi admin kantor.'
+    ),
+
     // Jumlah pesan terakhir yang dikirim ke AI sebagai konteks percakapan
     'maks_riwayat' => (int) env('CHATBOT_MAKS_RIWAYAT', 10),
 
