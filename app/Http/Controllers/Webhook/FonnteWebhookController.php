@@ -9,6 +9,7 @@ use App\Services\FonnteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use App\Jobs\ProsesPesanMasukJob;
 
 class FonnteWebhookController extends Controller
 {
@@ -70,9 +71,18 @@ class FonnteWebhookController extends Controller
         // Sesi 4: di sini ProsesPesanMasukJob akan dikirim ke queue
         // jika $percakapan->ai_aktif bernilai true.
 
+        if ($percakapan->ai_aktif) {
+            ProsesPesanMasukJob::dispatch($pesan->id)
+                ->delay(now()->addSeconds((int) config('chatbot.jeda_balas_detik', 3)));
+        } else {
+            // Admin sedang mengambil alih: pesan hanya disimpan
+            $pesan->update(['status' => 'dilewati']);
+        }
+
         return response()->json([
             'status' => 'diterima',
             'percakapan_id' => $percakapan->id,
+            'ai_aktif' => $percakapan->ai_aktif,
         ]);
     }
 
